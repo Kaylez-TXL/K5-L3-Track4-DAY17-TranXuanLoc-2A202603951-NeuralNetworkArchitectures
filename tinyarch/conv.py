@@ -18,8 +18,13 @@ def conv2d(x, w, b, padding=1):
       2. out  = w.reshape(C_out, -1) @ cols + b[:, None]   -> (B, C_out, L)  (b thành (C_out, 1) để cộng theo cột)
       3. reshape về (B, C_out, H_out, W_out), với H_out = H + 2*padding - k + 1
     """
-    # TODO-2 (conv2d): write your code here (see README).
-    raise NotImplementedError("TODO-2 (conv2d)")
+    batch, _, height, width = x.shape
+    channels_out, _, kernel_height, kernel_width = w.shape
+    patches = F.unfold(x, (kernel_height, kernel_width), padding=padding)
+    out = w.flatten(start_dim=1) @ patches + b[:, None]
+    height_out = height + 2 * padding - kernel_height + 1
+    width_out = width + 2 * padding - kernel_width + 1
+    return out.reshape(batch, channels_out, height_out, width_out)
 
 
 class MyConv2d(nn.Module):

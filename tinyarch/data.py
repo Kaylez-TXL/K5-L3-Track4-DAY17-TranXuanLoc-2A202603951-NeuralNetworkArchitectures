@@ -58,5 +58,11 @@ def random_shift(x, max_px=2):
     cho từng ảnh. Kết quả cùng shape với x."""
     if max_px <= 0:
         return x
-    # TODO-3 (random_shift): write your code here (see README).
-    raise NotImplementedError("TODO-3 (random_shift)")
+    batch, _, height, width = x.shape
+    background = (0 - MEAN) / STD
+    padded = F.pad(x, (max_px,) * 4, value=background)
+    offsets = torch.randint(2 * max_px + 1, (batch, 2), device=x.device)
+    rows = offsets[:, 0, None, None] + torch.arange(height, device=x.device)[None, :, None]
+    cols = offsets[:, 1, None, None] + torch.arange(width, device=x.device)[None, None, :]
+    indices = torch.arange(batch, device=x.device)[:, None, None]
+    return padded.permute(0, 2, 3, 1)[indices, rows, cols].permute(0, 3, 1, 2).contiguous()
